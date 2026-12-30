@@ -7,6 +7,7 @@ let tablePile=[]
 const MIN_PLAYERS=2
 const MAX_PLAYERS=5
 let playerCount=MIN_PLAYERS;
+const SPECIAL_CARD_NAMES = [2,8,10];
 
 function init() {
 	const TITLE_TEXT=document.getElementById("titleEl").innerText

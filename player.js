@@ -77,10 +77,12 @@ class Player {
 			this.addToHand(card)
 		}
 		tablePile=[]
+		this.endTurn();
 	}
 	startTurn() {
 		if (!this.isUser) {
-			botPlay(this)
+			const player = this;
+			setTimeout(()=>player.botPlay(),1000);
 		}
 	}
 	
@@ -92,6 +94,66 @@ class Player {
 		}
 		turn=(turn+1)%players.length
 		players[turn].startTurn()
+	}
+	botPlay() {
+		let availableCards=[]
+		for (let card of this.handCards) {
+			if (canPlayCard(card)) {
+				availableCards.push(card)
+			}
+		}
+		let turn2=turn
+		if (availableCards.length==0) {
+			// Has to draw the whole table pile into hand
+			this.drawPile()
+		}else if (availableCards.length==1) {
+			// Play the only card possible
+			this.playCard(availableCards[0])
+		}else{
+			// For now, possibly a future "easy mode", play the
+			// smallest card that isn't a special card. If there's
+			// only special cards available, play them in order 8, 2, 10
+
+			let smallest = availableCards[0]
+
+			// first check for the smallest non-special card
+			for (let i=1; i<availableCards.length; i++) {
+				if (availableCards[i].isSpecial==false
+					&& availableCards[i].number<smallest) smallest=availableCards[i];
+			}
+
+			const specialCardPlayingOrder = [8, 2, 10]
+			if (!smallest.isSpecial) {
+				this.playCard(smallest);
+			}else{
+				let playThis = [null,null,null]
+				for (let c of availableCards) {
+					playThis[specialCardPlayingOrder.indexOf(c.name)]=c;
+				}
+				for (let c of playThis) {
+					if (c!=null) {
+						this.playCard(c)
+						break
+					}
+				}
+			}
+			
+			// TODO: Calculate possible cards opponents can play
+			/*
+				Objectives:
+				- avoid being unable to play cards
+					- only use special cards when necessary
+				- get opponents to draw the table pile
+					- play cards which the opponent cannot respond to
+				- in endgame prioritize ability to play table cards
+				
+			*/
+			
+		}
+		
+		// if it's still this bot's turn after the card was played,
+		// process next move
+		if (turn==turn2) this.botPlay()
 	}
 }
 
@@ -113,47 +175,10 @@ function canPlayCard(card) {
 		return card.number<=6
 	}
 	// 2, 8 and 10 are special cards which can be played anytime
-	if (card.name==2 || card.name==8 || card.name==10) return true
+	if (card.isSpecial) return true
 
 	// default case: card can be played if it's higher than or equal to the top card
 	return card.number>=topCard.number
 	
 }
 
-function botPlay(player) {
-	let availableCards=0
-	for (let card of player.handCards) {
-		if (canPlayCard(card)) {
-
-
-		
-			/* for debugging */
-			let turn2=turn
-			player.playCard(card)
-			if (turn==turn2) botPlay(player)
-			return 
-
-
-			
-			availableCards++
-		}
-	}
-	if (availableCards==0) {
-		// Has to draw the whole table pile into hand
-		player.drawPile()
-	}else if (availableCards==1) {
-		// Play the only card possible
-		
-	}else{
-		// Calculate possible cards opponents can play
-		/*
-			Objectives:
-			- avoid being unable to play cards
-				- only use special cards when necessary
-			- get opponents to draw the table pile
-				- play cards which the opponent cannot respond to
-			- in endgame prioritize ability to play table cards
-			
-		*/
-	}
-}

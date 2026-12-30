@@ -5,6 +5,7 @@ class Card {
 		this.name=[2,3,4,5,6,7,8,9,10,"J","Q","K","A"][number]
 		this.color=suit<2?"black":"red"
 		this.element=null
+		this.isSpecial = SPECIAL_CARD_NAMES.includes(this.name)
 	}
 	/*
 		front = number and suit is shown

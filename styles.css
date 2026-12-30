@@ -55,7 +55,7 @@ button {
 	transition: translate 100ms;
 	translate: 0 5em;
 }
-.hand>div:hover .card {
+#own div:hover>.card {
 	translate: 0 0em 0;
 }
 
