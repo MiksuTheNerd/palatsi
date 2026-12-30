@@ -138,6 +138,14 @@ class Player {
 		if (playableCards.length==0) {
 			// Has to draw the whole table pile into hand
 			this.drawPile()
+
+			// if none of the visible table cards OR a chosen hidden
+			// card cannot be played, move the "chosen" card to the 
+			// player's hand, since it's being drawn with the table pile
+			if (availableCards[0].source==SOURCE_TABLE) {
+				this.addToHand(availableCards[0])
+				this.tableCards.splice(this.tableCards.indexOf(availableCards[0]),1)
+			}
 		}else if (playableCards.length==1) {
 			// Play the only card possible
 			this.playCard(playableCards[0])
