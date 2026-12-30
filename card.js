@@ -1,3 +1,6 @@
+const SOURCE_HAND = 0
+const SOURCE_TABLE = 1
+
 class Card {
 	constructor(suit, number) {
 		this.suit=suit
@@ -6,6 +9,7 @@ class Card {
 		this.color=suit<2?"black":"red"
 		this.element=null
 		this.isSpecial = SPECIAL_CARD_NAMES.includes(this.name)
+		this.source = null
 	}
 	/*
 		front = number and suit is shown

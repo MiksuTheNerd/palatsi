@@ -5,6 +5,10 @@ class Player {
 		this.knownCards=[]
 		this.isUser=isUser
 
+		for (let tc of this.tableCards) {
+			tc.source = SOURCE_TABLE
+		}
+
 		const container=document.createElement("div")
 		container.className="playerContainer"
 		// Create UI for table cards
@@ -47,6 +51,8 @@ class Player {
 		this.handDiv.style.setProperty("--total-cards",this.handCards.length)
 
 		this.handCards.push(card)
+		card.source=SOURCE_HAND
+
 	}
 	playCard(card) {
 		if (canPlayCard(card)) {
@@ -96,38 +102,64 @@ class Player {
 		players[turn].startTurn()
 	}
 	botPlay() {
-		let availableCards=[]
-		for (let card of this.handCards) {
-			if (canPlayCard(card)) {
-				availableCards.push(card)
+
+		let availableCards=this.handCards
+
+		// if the hand is empty, start playing table cards
+		if (this.handCards.length==0) {
+			
+			for (let i=this.tableCards.length-1; i>=0; i--) {
+				// if there are visible cards, they have to be played first
+				if (i==2 && availableCards.length>0) break;
+
+				if (this.tableCards[i]!=null) {
+					availableCards.push(this.tableCards[i])
+
+					// if it's a hidden card, it has to be played right away. It cannot be
+					// compared to others
+					if (i<3) {
+						break;
+					}
+				}
 			}
 		}
+
+		if (availableCards.length==0) alert("Game ended!")
+
+		let playableCards = []
+		
+		for (let card of availableCards) {
+			if (!canPlayCard(card)) {
+				playableCards.push(card)
+			}
+		}
+		
 		let turn2=turn
-		if (availableCards.length==0) {
+		if (playableCards.length==0) {
 			// Has to draw the whole table pile into hand
 			this.drawPile()
-		}else if (availableCards.length==1) {
+		}else if (playableCards.length==1) {
 			// Play the only card possible
-			this.playCard(availableCards[0])
+			this.playCard(playableCards[0])
 		}else{
 			// For now, possibly a future "easy mode", play the
 			// smallest card that isn't a special card. If there's
-			// only special cards available, play them in order 8, 2, 10
+			// only special cards playable, play them in order 8, 2, 10
 
-			let smallest = availableCards[0]
+			let smallest = playableCards[0]
 
 			// first check for the smallest non-special card
-			for (let i=1; i<availableCards.length; i++) {
-				if (availableCards[i].isSpecial==false
-					&& availableCards[i].number<smallest) smallest=availableCards[i];
+			for (let i=1; i<playableCards.length; i++) {
+				if (playableCards[i].isSpecial==false
+					&& playableCards[i].number<smallest) smallest=playableCards[i];
 			}
 
 			const specialCardPlayingOrder = [8, 2, 10]
 			if (!smallest.isSpecial) {
-				this.playCard(smallest);
+				this.playCard(smallest)
 			}else{
 				let playThis = [null,null,null]
-				for (let c of availableCards) {
+				for (let c of playableCards) {
 					playThis[specialCardPlayingOrder.indexOf(c.name)]=c;
 				}
 				for (let c of playThis) {
